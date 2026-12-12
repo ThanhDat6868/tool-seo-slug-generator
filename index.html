@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEO Slug Generator</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+    padding: 30px 15px;
+}
+
+.container {
+    max-width: 700px;
+    margin: auto;
+}
+
+h1 {
+    text-align: center;
+    color: #2563eb;
+    margin-bottom: 10px;
+}
+
+.description {
+    text-align: center;
+    color: #64748b;
+    margin-bottom: 25px;
+}
+
+.panel {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px #0000000d;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin: 18px 0 8px;
+}
+
+textarea, input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+}
+
+textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+textarea:focus, input:focus {
+    border-color: #2563eb;
+}
+
+button {
+    border: none;
+    padding: 12px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-top: 15px;
+}
+
+.generate-btn {
+    background: #2563eb;
+    color: white;
+    width: 100%;
+}
+
+.copy-btn {
+    background: #16a34a;
+    color: white;
+}
+
+.clear-btn {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.result {
+    background: #eff6ff;
+    padding: 18px;
+    border-radius: 8px;
+    margin-top: 20px;
+    overflow-wrap: anywhere;
+}
+
+.result h3 {
+    color: #1d4ed8;
+    margin-bottom: 12px;
+}
+
+#slugResult {
+    font-size: 16px;
+    line-height: 1.6;
+    color: #0f172a;
+}
+
+.info {
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🔗 SEO Slug Generator</h1>
+
+    <p class="description">
+        Công cụ tạo đường dẫn URL thân thiện với SEO
+    </p>
+
+    <div class="panel">
+
+        <label for="titleInput">
+            Nhập tiêu đề của bạn
+        </label>
+
+        <textarea id="titleInput"
+            placeholder="Ví dụ: Hướng dẫn học lập trình Java cho người mới bắt đầu"
+            oninput="generateSlug()"></textarea>
+
+        <button class="generate-btn"
+            onclick="generateSlug()">
+            Tạo Slug
+        </button>
+
+        <div class="result">
+
+            <h3>Đường dẫn sau khi chuyển đổi</h3>
+
+            <p id="slugResult">
+                Đường dẫn sẽ xuất hiện tại đây...
+            </p>
+
+            <p class="info" id="slugLength">
+                Độ dài: 0 ký tự
+            </p>
+
+            <div class="actions">
+                <button class="copy-btn"
+                    onclick="copySlug()">
+                    Sao chép
+                </button>
+
+                <button class="clear-btn"
+                    onclick="clearAll()">
+                    Xóa nội dung
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+function generateSlug() {
+
+    const input = document
+        .getElementById("titleInput")
+        .value.trim();
+
+    let slug = input.toLowerCase();
+
+    // Chuyển ký tự có dấu thành không dấu
+    slug = slug.normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+
+    // Xử lý riêng chữ đ
+    slug = slug.replace(/đ/g, "d");
+
+    // Thay khoảng trắng bằng dấu gạch ngang
+    slug = slug.replace(/\s+/g, "-");
+
+    // Loại bỏ ký tự không hợp lệ
+    slug = slug.replace(/[^a-z0-9-]/g, "");
+
+    // Xóa nhiều dấu gạch ngang liên tiếp
+    slug = slug.replace(/-+/g, "-");
+
+    // Xóa dấu gạch ngang ở đầu và cuối
+    slug = slug.replace(/^-|-$/g, "");
+
+    document.getElementById("slugResult")
+        .textContent = slug || "Đường dẫn sẽ xuất hiện tại đây...";
+
+    document.getElementById("slugLength")
+        .textContent = "Độ dài: " + slug.length + " ký tự";
+}
+
+async function copySlug() {
+
+    const slug = document
+        .getElementById("slugResult")
+        .textContent;
+
+    if (!slug || slug === "Đường dẫn sẽ xuất hiện tại đây...") {
+        alert("Vui lòng nhập tiêu đề trước!");
+        return;
+    }
+
+    try {
+        await navigator.clipboard.writeText(slug);
+        alert("Đã sao chép đường dẫn!");
+    } catch (error) {
+        alert("Không thể sao chép. Hãy thử trên HTTPS hoặc localhost.");
+    }
+}
+
+function clearAll() {
+
+    document.getElementById("titleInput").value = "";
+
+    document.getElementById("slugResult").textContent =
+        "Đường dẫn sẽ xuất hiện tại đây...";
+
+    document.getElementById("slugLength").textContent =
+        "Độ dài: 0 ký tự";
+}
+
+</script>
+
+</body>
+</html>
